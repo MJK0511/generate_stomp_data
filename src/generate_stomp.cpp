@@ -1,9 +1,11 @@
 #include "generate_training_data/generate_stomp.hpp"
 #include <rclcpp/parameter_client.hpp>
 #include <moveit/robot_state/conversions.h>
+#include <moveit/move_group_interface/move_group_interface.h>
 #include <chrono>
 #include <fstream>
 #include <random>
+
 
 using namespace std::chrono_literals;
 
@@ -41,11 +43,15 @@ GenerateSTOMP::GenerateSTOMP(const std::string &default_folder, double planning_
 
   move_group_node_->declare_parameter("robot_description", urdf);
   move_group_node_->declare_parameter("robot_description_semantic", srdf);
+  move_group_node_->declare_parameter("default_planning_pipeline", "stomp");
 
   // MoveGroupInterface 생성
   move_group_ = std::make_shared<moveit::planning_interface::MoveGroupInterface>(move_group_node_, "xarm6");
   move_group_->setPlanningTime(planning_time);
-  move_group_->setPlannerId("stomp");
+
+  // pipelineとplanner_idの両方を明示
+  move_group_->setPlanningPipelineId("stomp");
+  move_group_->setPlannerId("STOMP");
 
   // executor 등록 및 백그라운드 spin 시작
   executor_.add_node(move_group_node_);
